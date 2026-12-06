@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <title>Ngoài Khung</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/editorial.css">
+  <link rel="stylesheet" href="css/palette.css">
+  <link rel="stylesheet" href="css/games.css">
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="logo" href="#trang-chu" aria-label="Ngoài Khung, về trang chủ"><span class="lg-out">Ngoài</span><span class="lg-in">KHUNG</span></a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="#trang-chu" data-nav="home">Trang chủ</a>
+      <a href="#trang-chu" data-jump="hanh-trinh" data-nav="topic">5 bài đọc</a>
+      <a href="#thu-suc" data-nav="thu-suc">Thử sức</a>
+      <a href="#goc-cua-ban" data-nav="goc-cua-ban">Góc của bạn</a>
+      <a href="#ve-du-an" data-nav="about">Về dự án</a>
+    </nav>
+    <div class="trail">
+      <span class="label" id="trail-label">Đã đọc 0/5</span>
+      <div class="dots" id="dots" aria-label="Tiến trình khám phá"></div>
+      <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="drawer">Mục lục</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+  <div class="drawer" id="drawer" hidden><div class="wrap" id="drawer-list"></div></div>
+</header>
+
+<main id="app"></main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="logo" href="#trang-chu"><span class="lg-out">Ngoài</span><span class="lg-in">KHUNG</span></a>
+      <p>Nhìn quảng cáo, nghĩ xa hơn. Một dự án sáng tạo về cách phụ nữ được kể trong quảng cáo sản phẩm gia đình ở Việt Nam.</p>
+    </div>
+    <div>
+      <h4>Năm bài đọc</h4>
+      <ul id="foot-topics"></ul>
+    </div>
+    <div>
+      <h4>Dự án</h4>
+      <ul>
+        <li><a href="#goc-cua-ban">Góc của bạn: chia sẻ và góp ý</a></li>
+        <li><a href="#ve-du-an">Về dự án và nhóm thực hiện</a></li>
+        <li><a href="#ve-du-an" data-jump-about="corpus">Danh sách quảng cáo</a></li>
+        <li><a href="#ve-du-an" data-jump-about="refs">Tài liệu tham khảo</a></li>
+        <li><a href="#ve-du-an" data-jump-about="rieng-tu">Quyền riêng tư và dữ liệu</a></li>
+        <li><button class="footer-btn" type="button" data-open-consent>Tuỳ chọn chia sẻ dữ liệu</button></li>
+      </ul>
+    </div>
+    <div class="fine">Media Linguistics (ENG3122) · VNU-ULIS · 2026. Ảnh chụp màn hình quảng cáo được dùng cho mục đích phân tích và giáo dục; bản quyền thuộc về các thương hiệu.</div>
+  </div>
+</footer>
+
+<div class="consent" id="consent" role="dialog" aria-label="Chia sẻ dữ liệu ẩn danh" hidden>
+  <p><b>Ngoài Khung là dự án môn học.</b> Nhóm muốn ghi nhận ẩn danh lượt xem và lượt bấm trên trang để viết báo cáo. Trang không thu tên, email hay tài khoản Facebook của bạn.</p>
+  <div class="row-btn">
+    <button class="btn" type="button" data-consent="all">Đồng ý</button>
+    <button class="btn ghost-btn" type="button" data-consent="essential">Chỉ gửi khi mình trả lời</button>
+    <a href="#ve-du-an" data-jump-about="rieng-tu">Tìm hiểu thêm</a>
+  </div>
+</div>
+
+  <script src="js/config.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/tracking.js"></script>
+  <script src="js/data/topics.js"></script>
+  <script src="js/data/activities.js"></script>
+  <script src="js/components/widgets.js"></script>
+  <script src="js/components/games.js"></script>
+  <script src="js/views/pages.js"></script>
+  <script src="js/core/router.js"></script>
+</body>
+</html>

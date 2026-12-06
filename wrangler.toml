@@ -1,0 +1,10 @@
+name = "ngoai-khung-web"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "."
+
+# Sau khi chạy: npx wrangler d1 create ngoai-khung-db
+# hãy dán database_id thực tế vào bên dưới (chạy local dev không cần ID thật).
+[[d1_databases]]
+binding = "DB"
+database_name = "ngoai-khung-db"
+database_id = "00000000-0000-0000-0000-000000000000"
