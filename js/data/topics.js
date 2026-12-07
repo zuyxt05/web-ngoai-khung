@@ -198,8 +198,8 @@ const TOPICS = [
 ]
 ],
 "refs": [
-"1.  DeVault, M. L. (1991). Feeding the family: The social organization of caring as gendered work. University of Chicago Press. https://doi.org/10.1086/230111",
-"2.  Moreno-Colom, S. (2017). The gendered division of housework time: Analysis of time use by type and daily frequency of household tasks. Time & Society, 26(1), 3–27. https://doi.org/10.1177/0961463X15577269",
+"1.  DeVault, M. L. (1991). Feeding the family: The social organization of caring as gendered work. University of Chicago Press. American Journal of Sociology, 98 (4). https://doi.org/10.1086/230111",
+"2.  Moreno-Colom, S. (2017). The gendered division of housework time: Analysis of time use by type and daily frequency of household tasks. Time & Society, 26(1), 3–27. https://ddd.uab.cat/pub/artpub/2017/222037/t_s_a2017m03v26n1p03iENG.pdf",
 "3.  Poortman, A.-R., & van der Lippe, T. (2009). Attitudes toward housework and child care and the gendered division of labor. Journal of Marriage and Family, 71(3), 526–541. https://doi.org/10.1111/j.1741-3737.2009.00617.x"
 ],
 "tvcs": [
@@ -497,7 +497,7 @@ const TOPICS = [
 ],
 [
 "ev",
-"Những kỳ vọng này phản ánh hệ thống niềm tin truyền thống của Nho giáo, cho rằng bổn phận của người phụ nữ chủ yếu gắn liền với trách nhiệm chăm sóc và duy trì hòa khí của gia đình trong vai trò người mẹ, người vợ và con dâu (Gardsbane và cộng sự, 2010). Nghiên cứu về các quảng cáo Tết trên truyền hình Việt Nam cũng chỉ ra rằng các hệ tư tưởng giới chịu ảnh hưởng của đạo đức Nho giáo về phụ nữ vẫn được duy trì và hầu như không có sự phản kháng (Nguyễn, 2016)."
+"Những kỳ vọng này phản ánh hệ thống niềm tin truyền thống của Nho giáo, cho rằng bổn phận của người phụ nữ chủ yếu gắn liền với trách nhiệm chăm sóc và duy trì hòa khí của gia đình trong vai trò người mẹ, người vợ và con dâu (Gardsbane và cộng sự, 2010). Nghiên cứu về các quảng cáo Tết trên truyền hình Việt Nam cũng chỉ ra rằng các hệ tư tưởng giới chịu ảnh hưởng của đạo đức Nho giáo về phụ nữ vẫn được duy trì và hầu như không có sự phản kháng (Lien, 2016)."
 ]
 ],
 "key": "Hai quảng cáo VIM đặt cạnh nhau hai nhóm từ: phẩm chất được kỳ vọng (“hiền”, “ngoan”, “thục đức”, “đoan trang”) và gánh nặng (“gồng”, “mệt lắm chứ”, “tốn bao là sức”). Những phẩm chất đáng quý trở thành tiêu chuẩn phải liên tục cố gắng đáp ứng.",
@@ -637,10 +637,9 @@ const TOPICS = [
 ],
 "refs": [
 "1.  Fairclough, N. (2001). Language and power. Routledge.",
-"2.  Gardsbane, D., Vu, S. H., Taylor, K., & Chanthavysouk, K. (2010). Gender-based violence: Issue paper. United Nations Viet Nam.",
+"2.  Gardsbane, D., Vu, S. H., Taylor, K., & Chanthavysouk, K. (2010). Gender-based violence: Issue paper. United Nations Viet Nam. https://asiapacific.unwomen.org/en/digital-library/publications/2015/05/gender-based-violence-issue-paper",
 "3.  Kress, G., & Van Leeuwen, T. (2006). Reading Images: The Grammar of Visual Design. London: Routledge.",
-"4.  Nguyen, H. L. (2016). Vietnamese women’s representation in TV commercials related to Lunar New Year: A critical discourse analysis. VNU Journal of Science: Foreign Studies, 32(2), 21–31.",
-"5.  Shohet, M. (2017). Troubling love: Gender, class, and sideshadowing the “Happy Family” in Vietnam. Ethos, 45(4), 555–576."
+"4.  Lien, N. H. (2016). Vietnamese Women’s Representation in TV Commercials Related to Lunar New Year: A Critical Discourse Analysis. Tạp chí Nghiên cứu nước ngoài, 32(2). https://jfs.ulis.vnu.edu.vn/index.php/fs/article/view/1539"
 ],
 "tvcs": [
 [
@@ -945,7 +944,7 @@ const TOPICS = [
 "conclusion_h": "Vun vén tổ ấm không phải trách nhiệm của riêng một người",
 "conclusion": [
 "Từ những hình ảnh trên, có thể thấy quảng cáo không chỉ tái hiện những khoảnh khắc gia đình quen thuộc mà còn góp phần duy trì một quan niệm truyền thống về vai trò của hai giới: đàn ông xây nhà, đàn bà xây tổ ấm. Người phụ nữ được gắn với tình yêu thương, sự tận tụy và trách nhiệm chăm sóc; người đàn ông lại thường xuất hiện như người hỗ trợ, quan sát hoặc tận hưởng thành quả từ sự chăm sóc ấy.",
-"Đáng chú ý, đây không phải là một cách thể hiện hoàn toàn mới trong quảng cáo Việt Nam. Trong nghiên cứu về 25 quảng cáo truyền hình dịp Tết tại Việt Nam, Nguyễn Hồng Liên (2016) nhận thấy phụ nữ thường được đặt trong không gian gia đình và những hệ tư tưởng giới truyền thống chịu ảnh hưởng từ Nho giáo vẫn được duy trì trong cách khắc họa hình ảnh nữ giới. Đặt kết quả này bên cạnh những quảng cáo mà nhóm phân tích, có thể thấy hình ảnh người phụ nữ gắn với trách nhiệm vun vén gia đình vẫn tiếp tục được tái hiện qua nhiều chiến dịch quảng cáo khác nhau. Dù cách kể chuyện và sản phẩm có thể thay đổi, sự phân chia vai trò giữa người phụ nữ chăm lo và người đàn ông hỗ trợ hoặc đứng ngoài vẫn là một mô-típ đáng suy ngẫm (Nguyen, 2016).",
+"Đáng chú ý, đây không phải là một cách thể hiện hoàn toàn mới trong quảng cáo Việt Nam. Trong nghiên cứu về 25 quảng cáo truyền hình dịp Tết tại Việt Nam, Nguyễn Hồng Liên (2016) nhận thấy phụ nữ thường được đặt trong không gian gia đình và những hệ tư tưởng giới truyền thống chịu ảnh hưởng từ Nho giáo vẫn được duy trì trong cách khắc họa hình ảnh nữ giới. Đặt kết quả này bên cạnh những quảng cáo mà nhóm phân tích, có thể thấy hình ảnh người phụ nữ gắn với trách nhiệm vun vén gia đình vẫn tiếp tục được tái hiện qua nhiều chiến dịch quảng cáo khác nhau. Dù cách kể chuyện và sản phẩm có thể thay đổi, sự phân chia vai trò giữa người phụ nữ chăm lo và người đàn ông hỗ trợ hoặc đứng ngoài vẫn là một mô-típ đáng suy ngẫm (Lien, 2016).",
 "Tất nhiên, không có gì sai khi một người phụ nữ yêu thích nấu ăn, chăm sóc con cái hay vun vén gia đình. Nhưng tình yêu thương không nên trở thành lý do để mặc định rằng mọi trách nhiệm ấy thuộc về phụ nữ. Một người cha cũng có thể dịu dàng chăm sóc con khi ốm; một người chồng cũng cần biết chủ động nấu ăn, dọn dẹp và chia sẻ những công việc thường ngày. Sự đồng hành không chỉ nằm ở những lời động viên hay khoảnh khắc xuất hiện bên gia đình, mà còn ở việc trực tiếp cùng nhau gánh vác những trách nhiệm tưởng chừng nhỏ bé nhất.",
 "Bởi suy cho cùng, một tổ ấm không thể chỉ được vun đắp bằng sự tất tả của người phụ nữ và những lời tán dương của người đàn ông. Hạnh phúc gia đình cần được xây dựng từ sự sẻ chia, chứ không phải từ những vai trò đã được mặc định cho mỗi giới."
 ],
@@ -992,7 +991,7 @@ const TOPICS = [
 ]
 ],
 "refs": [
-"1.  CARE Vietnam. (2023). Goodvertisings – Men's Caregiving in Ads. CARE Vietnam. https://www.care.org.vn/en/2023/03/goodvertisings-mens-caregiving-in-ads/.",
+"1.  CARE Vietnam. (2023). Goodvertisings – Men's Caregiving in Ads. CARE Vietnam. https://www.care.org.vn/goodvertisings-hinh-anh-cham-soc-cua-nam-gioi-trong-quang-cao/",
 "2.  Tsai, W. S. (2010). Family man in advertising? A content analysis of male domesticity and fatherhood in Taiwanese commercials. Asian Journal of Communication, 20(4), 423–439. https://doi.org/10.1080/01292986.2010.496860.",
 "3.  Lien, N. H. (2016). Vietnamese Women’s Representation in TV Commercials Related to Lunar New Year: A Critical Discourse Analysis. Tạp chí Nghiên cứu nước ngoài, 32(2). https://jfs.ulis.vnu.edu.vn/index.php/fs/article/view/1539"
 ],

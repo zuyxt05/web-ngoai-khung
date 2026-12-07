@@ -175,7 +175,7 @@ ${discussHTML(t)}
   <details class="deep"><summary><span><span class="label gold">Dành cho ai muốn đi sâu</span><h3 style="margin-top:6px">Từ khoá, tài liệu tham khảo và quảng cáo</h3></span><span class="pm" aria-hidden="true">+</span></summary>
     <div class="deep-body">
       <div><span class="label" style="display:block;margin-bottom:12px">Giải thích từ khoá</span><dl class="concepts">${t.concepts.map(c=>`<div><dt>${esc(c[0])}</dt><dd>${esc(c[1])}</dd></div>`).join('')}</dl></div>
-      <div><span class="label" style="display:block;margin-bottom:12px">Tài liệu tham khảo</span><ol class="refs">${t.refs.map(r=>`<li>${linkify(r)}</li>`).join('')}</ol>
+      <div><span class="label" style="display:block;margin-bottom:12px">Tài liệu tham khảo</span><ol class="refs">${t.refs.map(r=>`<li>${linkify(r.replace(/^\d+\.\s+/,''))}</li>`).join('')}</ol>
       ${t.tvcs.length?`<span class="label" style="display:block;margin:22px 0 12px">Quảng cáo (TVC)</span><ol class="refs">${t.tvcs.map(v=>`<li>${esc(v[0].replace(/https?:\/\/\S+$/,'').trim())} <a href="${v[1]}" target="_blank" rel="noopener">Xem trên YouTube ↗</a></li>`).join('')}</ol>`:''}</div>
     </div>
   </details>
@@ -230,7 +230,7 @@ function finish(){
 }
 
 function about(){
-  const all = Array.from(new Set([].concat(...TOPICS.map(t=>t.refs)))).sort((a,b)=>a.localeCompare(b,'vi'));
+  const all = Array.from(new Set([].concat(...TOPICS.map(t=>t.refs.map(r=>r.replace(/^\d+\.\s+/,'')))))).sort((a,b)=>a.localeCompare(b,'vi'));
   return `
 <section class="t-hero"><div class="wrap">
   <div class="crumbs"><a href="#trang-chu">Trang chủ</a><span class="label">/</span><span class="label gold">Về dự án</span></div>
