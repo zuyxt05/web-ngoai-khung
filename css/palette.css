@@ -247,3 +247,9 @@ footer .fine{color:var(--ink-3);border-top-color:var(--line-2)}
 .consent .btn.ghost-btn{background:transparent;color:var(--ink);border-color:var(--line-2)}
 .tag{background:rgba(255,255,255,.88);color:var(--ink)}
 .slider .lab{background:rgba(255,255,255,.88);color:var(--ink)}
+
+/* thống kê mắt xem / thích / bình luận dưới nút đọc bài ở trang chủ */
+.entry-stats{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:6px;font-size:.84rem;color:var(--ink-2);font-weight:700}
+.entry-stats>span{display:inline-flex;align-items:center;gap:5px}
+.entry-stats svg{width:15px;height:15px;flex:none;opacity:.85}
+.entry-stats b{font-weight:800;color:var(--ink)}

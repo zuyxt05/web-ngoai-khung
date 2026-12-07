@@ -25,3 +25,14 @@ CREATE TABLE IF NOT EXISTS comments (
 
 CREATE INDEX IF NOT EXISTS idx_comments_post_visible
   ON comments (post_id, hidden, id DESC);
+
+CREATE TABLE IF NOT EXISTS poll_votes (
+  item TEXT NOT NULL,
+  visitor TEXT NOT NULL,
+  choice TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (item, visitor)
+);
+
+CREATE INDEX IF NOT EXISTS idx_poll_votes_item
+  ON poll_votes (item);

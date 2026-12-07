@@ -105,11 +105,24 @@ function watchSections(){
   secObs=new IntersectionObserver(entries=>{ entries.forEach(en=>{ if(!en.isIntersecting) return; const s=en.target; const key=s.dataset.sec || s.id || (($('.label',s)||{}).textContent||'').trim().slice(0,40) || 'khoi'; if(seenNow.has(key)) return; seenNow.add(key); T.track('section_view', key); }); },{ threshold:.35 });
   $$('#app > section').forEach(s=>secObs.observe(s));
 }
+async function bindHomeStats(){
+  const boxes=$$('[data-entry-stats]'); if(!boxes.length || !LIVE) return;
+  try{
+    const r=await (await fetch(NK.ENDPOINT+(NK.ENDPOINT.indexOf('?')>=0?'&':'?')+'action=stats')).json();
+    if(!r || !r.ok || !r.stats) return;
+    boxes.forEach(box=>{
+      const st=r.stats[box.dataset.entryStats]; if(!st) return;
+      const set=(k,v)=>{ const el=$(`[data-es="${k}"]`,box); if(el) el.textContent=String(v); };
+      set('views', st.views||0); set('likes', st.likes||0); set('comments', st.comments||0);
+    });
+  }catch(e){}
+}
 function afterRoute(){
   T.track('page_view');
   const r=T.route(); T.hit(r); T.journey(r==='trang-chu'?1 : TOPICS.some(t=>t.id===r)?2 : r==='thu-suc'?3 : (r==='goc-cua-ban'||r==='ket-thuc')?4 : r==='ve-du-an'?5 : 1);
   bindExtra(); bindV3(); watchSections();
   if(TOPICS.some(t=>t.id===r)) bindPost(r);
+  if($$('[data-entry-stats]').length) bindHomeStats();
 }
 document.addEventListener('click',e=>{ const a=e.target.closest('a[href^="https://"]'); if(a) T.track('outbound_click', (a.textContent||'').trim().slice(0,40), a.href.slice(0,100)); });
 

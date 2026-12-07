@@ -24,6 +24,11 @@ function journeyMap(){
         <span class="entry-q">${esc(t.q)}</span>
         ${t.card?`<span class="entry-intro">${esc(t.card)}</span>`:''}
         <span class="entry-go">Đọc bài ${t.n} →</span>
+        <span class="entry-stats" data-entry-stats="${t.id}" aria-label="Thống kê bài ${t.n}">
+          <span title="Lượt xem">${ICON.eye}<b data-es="views">–</b></span>
+          <span title="Lượt thích">${ICON.heart}<b data-es="likes">–</b></span>
+          <span title="Bình luận">${ICON.chat}<b data-es="comments">–</b></span>
+        </span>
         <span class="entry-meta">${t.quick} phút đọc · <span class="st st-${s}">${STATUS_TXT[s]}</span></span>
       </span>
     </a></li>`; }).join('')}

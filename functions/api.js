@@ -143,22 +143,106 @@ async function handleComment(db, body, visitor) {
   return json({ ok: true, comment: { name, text, at } });
 }
 
+async function handleGetStats(db) {
+  const [viewsRes, likesRes, commentsRes] = await db.batch([
+    db.prepare('SELECT post_id, views FROM post_stats'),
+    db.prepare('SELECT post_id, COUNT(*) AS cnt FROM post_likes GROUP BY post_id'),
+    db.prepare('SELECT post_id, COUNT(*) AS cnt FROM comments WHERE hidden = 0 GROUP BY post_id'),
+  ]);
+
+  const stats = {};
+  for (const id of VALID_POSTS) {
+    stats[id] = { views: 0, likes: 0, comments: 0 };
+  }
+  for (const r of viewsRes.results || []) {
+    if (stats[r.post_id]) stats[r.post_id].views = Number(r.views || 0);
+  }
+  for (const r of likesRes.results || []) {
+    if (stats[r.post_id]) stats[r.post_id].likes = Number(r.cnt || 0);
+  }
+  for (const r of commentsRes.results || []) {
+    if (stats[r.post_id]) stats[r.post_id].comments = Number(r.cnt || 0);
+  }
+
+  return json({ ok: true, stats });
+}
+
+async function handleGetResults(db, url) {
+  const items = String(url.searchParams.get('items') || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s && s.length <= 60)
+    .slice(0, 10);
+
+  const results = {};
+  if (!items.length) return json({ ok: true, results });
+
+  const stmts = items.map((item) =>
+    db.prepare('SELECT choice FROM poll_votes WHERE item = ?').bind(item)
+  );
+  const responses = await db.batch(stmts);
+
+  items.forEach((item, idx) => {
+    const rows = responses[idx]?.results || [];
+    const counts = {};
+    for (const row of rows) {
+      try {
+        const parsed = JSON.parse(row.choice);
+        const picks = Array.isArray(parsed) ? parsed : [parsed];
+        for (const p of picks) {
+          const k = String(p);
+          counts[k] = (counts[k] || 0) + 1;
+        }
+      } catch {}
+    }
+    results[item] = { total: rows.length, counts };
+  });
+
+  return json({ ok: true, results });
+}
+
+async function handleVote(db, body, visitor) {
+  const item = String(body.item || '').trim().slice(0, 60);
+  if (!item || !visitor || body.choice === undefined || body.choice === null) {
+    return json({ ok: false, error: 'bad_request' }, 400);
+  }
+
+  const choiceJson = JSON.stringify(body.choice);
+  const now = new Date().toISOString();
+
+  await db
+    .prepare(
+      `INSERT INTO poll_votes (item, visitor, choice, created_at)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT(item, visitor) DO UPDATE SET
+         choice = excluded.choice,
+         created_at = excluded.created_at`
+    )
+    .bind(item, visitor, choiceJson, now)
+    .run();
+
+  return json({ ok: true });
+}
+
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const action = url.searchParams.get('action');
 
-  if (action === 'results') {
-    return json({ ok: true, results: {} });
-  }
-  if (action !== 'post') {
-    return json({ ok: false, error: 'bad_action' }, 400);
-  }
   if (!env?.DB) {
     return json({ ok: false, error: 'db_not_bound' }, 500);
   }
 
   try {
-    return await handleGetPost(env.DB, url);
+    if (action === 'stats') {
+      return await handleGetStats(env.DB);
+    }
+    if (action === 'results') {
+      return await handleGetResults(env.DB, url);
+    }
+    if (action === 'post') {
+      return await handleGetPost(env.DB, url);
+    }
+    return json({ ok: false, error: 'bad_action' }, 400);
   } catch (err) {
     console.error('GET /api error:', err);
     return json({ ok: false, error: 'server_error' }, 500);
@@ -175,8 +259,8 @@ export async function onRequestPost({ request, env }) {
 
   const kind = body?.kind;
 
-  // Các sự kiện đo lường thụ động hoặc poll chưa nối DB ở phase này
-  if (kind === 'hit' || kind === 'events' || kind === 'response') {
+  // Các sự kiện đo lường thụ động chưa lưu DB ở phase này
+  if (kind === 'hit' || kind === 'events') {
     return json({ ok: true });
   }
   if (kind === 'reflection' || kind === 'feedback') {
@@ -194,6 +278,9 @@ export async function onRequestPost({ request, env }) {
     }
     if (kind === 'comment') {
       return await handleComment(env.DB, body, visitor);
+    }
+    if (kind === 'response') {
+      return await handleVote(env.DB, body, visitor);
     }
     return json({ ok: false, error: 'bad_kind' }, 400);
   } catch (err) {
