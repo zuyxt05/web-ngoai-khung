@@ -176,7 +176,7 @@ ${discussHTML(t)}
     <div class="deep-body">
       <div><span class="label" style="display:block;margin-bottom:12px">Giải thích từ khoá</span><dl class="concepts">${t.concepts.map(c=>`<div><dt>${esc(c[0])}</dt><dd>${esc(c[1])}</dd></div>`).join('')}</dl></div>
       <div><span class="label" style="display:block;margin-bottom:12px">Tài liệu tham khảo</span><ol class="refs">${t.refs.map(r=>`<li>${linkify(r.replace(/^\d+\.\s+/,''))}</li>`).join('')}</ol>
-      ${t.tvcs.length?`<span class="label" style="display:block;margin:22px 0 12px">Quảng cáo (TVC)</span><ol class="refs">${t.tvcs.map(v=>`<li>${esc(v[0].replace(/https?:\/\/\S+$/,'').trim())} <a href="${v[1]}" target="_blank" rel="noopener">Xem trên YouTube ↗</a></li>`).join('')}</ol>`:''}</div>
+      ${t.tvcs.length?`<span class="label" style="display:block;margin:22px 0 12px">Quảng cáo (TVC)</span><ol class="refs">${t.tvcs.map(v=>`<li>${esc(v[0].replace(/^\d+\.\s+/,'').replace(/https?:\/\/\S+$/,'').trim())} <a href="${v[1]}" target="_blank" rel="noopener">Xem trên YouTube ↗</a></li>`).join('')}</ol>`:''}</div>
     </div>
   </details>
 </div></section>
