@@ -4,7 +4,7 @@ function gamesHTML(){
   return `
 <section class="section game-sec g-swipe" id="act-swipe" data-sec="quet-the"><div class="wrap">
   <div class="game-head">
-    <div class="act-top"><span class="game-kick">Trò chơi 1 · 45 giây</span><span class="act-players" data-act-count="act-swipe" ${LIVE?'':'hidden'}>👥 <b data-act-n>–</b> người đã chơi</span></div>
+    <div class="act-top"><span class="game-kick">Trò chơi 1 · 45 giây</span><span class="act-players" data-act-count="act-swipe" ${LIVE?'':'hidden'}><b data-act-n>–</b> người đã chơi</span></div>
     <h2>Vẫn vậy hay <em>đã khác?</em></h2>
     <p>Mỗi thẻ là một cảnh trong gia đình. Hãy tự hỏi: việc nhà, việc chăm sóc có còn đổ lên vai người phụ nữ không?</p>
     <ul class="sw-legend"><li><b>← Vẫn vậy</b>Người phụ nữ vẫn là người lo việc nhà, chăm sóc cả nhà.</li><li><b>Đã khác →</b>Việc nhà được chia sẻ, hoặc đàn ông trực tiếp làm.</li></ul>
@@ -27,7 +27,7 @@ function gamesHTML(){
 
 <section class="section game-sec g-dir" id="act-director" data-sec="phong-dao-dien"><div class="wrap">
   <div class="game-head">
-    <div class="act-top"><span class="game-kick">Trò chơi 2 · Phòng đạo diễn</span><span class="act-players" data-act-count="act-director" ${LIVE?'':'hidden'}>👥 <b data-act-n>–</b> người đã chơi</span></div>
+    <div class="act-top"><span class="game-kick">Trò chơi 2 · Phòng đạo diễn</span><span class="act-players" data-act-count="act-director" ${LIVE?'':'hidden'}><b data-act-n>–</b> người đã chơi</span></div>
     <h2>Bạn là đạo diễn. <em>Khung hình này là của bạn.</em></h2>
     <p>Chọn sản phẩm, chọn ai đứng bếp, ai đeo tạp dề, viết câu slogan. Khung hình thay đổi ngay khi bạn chọn. Xong thì bấm máy để so với quảng cáo thật.</p>
   </div>

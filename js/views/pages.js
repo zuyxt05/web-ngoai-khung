@@ -104,6 +104,20 @@ function topic(t){
   const nextBlock = next
     ? `<a class="next-card" href="#${next.id}"><span class="label">Bài tiếp theo · ${next.n}/5</span><strong>${esc(next.short)}</strong><span class="next-q">${esc(next.q)}</span><span class="next-go">Đọc bài ${next.n} ${arrow}</span></a>`
     : `<a class="next-card fin" href="#ket-thuc"><span class="label">Bạn đã đến bài cuối</span><strong>Kết thúc hành trình</strong><span class="next-q">Nhìn lại cả năm bài, trả lời lại câu hỏi lúc đầu, và mang theo năm câu hỏi cho lần xem quảng cáo tới.</span><span class="next-go">Đi tới phần kết ${arrow}</span></a>`;
+  const famTasks = ['Đứng bếp nấu cơm','Dọn dẹp, rửa bát','Bày mâm ngũ quả','Lo sắm sửa, nhắc lịch'];
+  const introSide = t.id==='dan-ong-o-dau' ? `
+    <aside class="intro-act" id="t4-family" aria-label="Hoạt động nhanh về phân công việc nhà">
+      <div class="act-top"><span class="label act-l">Hoạt động nhanh · Gia đình</span><span class="act-players" data-act-count="act-t4-family" ${LIVE?'':'hidden'}><b data-act-n>–</b> người đã chơi</span></div>
+      <h3>Ở nhà bạn, việc này thường do ai làm?</h3>
+      <p class="intro-act-sub">Thử chọn nhanh trước khi đọc xem quảng cáo chia vai thế nào.</p>
+      <div class="fam-rows">${famTasks.map((task,idx)=>`
+        <div class="fam-row" data-fam-row="${idx}">
+          <span>${esc(task)}</span>
+          <div class="fam-btns">${['Mẹ','Bố','Cùng làm'].map((who,k)=>`<button type="button" data-who="${k}" aria-pressed="false">${who}</button>`).join('')}</div>
+        </div>`).join('')}
+      </div>
+      <div class="intro-act-res" data-fam-res hidden></div>
+    </aside>` : '';
   return `
 <section class="t-hero t3 opening ${t.n%2?'img-r':'img-l'}"><div class="wrap">
   <div class="t3-top">
@@ -117,10 +131,13 @@ function topic(t){
   </div>
 </div></section>
 
-<section class="intro3"><div class="wrap">
-  <p class="lede3">${esc(t.lede)}</p>
-  <div class="ask"><span class="label">Trước khi đọc, thử nghĩ</span><p>${esc(t.ask)}</p></div>
-  ${postBar(t.id)}
+<section class="intro3"><div class="wrap ${introSide?'intro3-grid':''}">
+  <div>
+    <p class="lede3">${esc(t.lede)}</p>
+    <div class="ask"><span class="label">Trước khi đọc, thử nghĩ</span><p>${esc(t.ask)}</p></div>
+    ${postBar(t.id)}
+  </div>
+  ${introSide}
 </div></section>
 
 <section class="section art-wrap" style="padding-top:clamp(32px,5vw,56px)"><div class="wrap art-grid">

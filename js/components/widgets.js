@@ -207,7 +207,7 @@ function blockHTML(b){
   return '';
 }
 function activityHTML(t){
-  return `<section class="act-in" data-sec="hoat-dong" id="hoat-dong"><div class="act-in-head"><div class="act-top"><span class="label act-l">Hoạt động · Dừng lại một chút</span><span class="act-players" data-act-count="act-${t.notice}" ${LIVE?'':'hidden'}>👥 <b data-act-n>–</b> người đã chơi</span></div><h3>${NOTICE_TITLE[t.notice]}</h3><p>Một hoạt động nhỏ trước khi đọc tiếp. Không có điểm, không có đáp án sai.</p></div>${noticeBlock(t)}</section>`;
+  return `<section class="act-in" data-sec="hoat-dong" id="hoat-dong"><div class="act-in-head"><div class="act-top"><span class="label act-l">Hoạt động · Dừng lại một chút</span><span class="act-players" data-act-count="act-${t.notice}" ${LIVE?'':'hidden'}><b data-act-n>–</b> người đã chơi</span></div><h3>${NOTICE_TITLE[t.notice]}</h3><p>Một hoạt động nhỏ trước khi đọc tiếp. Không có điểm, không có đáp án sai.</p></div>${noticeBlock(t)}</section>`;
 }
 function discussHTML(t){
   const d=t.discuss, hasSt=d.starters&&d.starters.length;

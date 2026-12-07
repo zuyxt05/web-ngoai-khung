@@ -218,6 +218,21 @@ function bind(){ try{ bindGames(); }catch(err){ console.error(err); }
       $$('#eye-hot .pin').forEach(p=>p.hidden=false);
     });
   }
+  // bài 4: hoạt động nhanh về phân công việc nhà
+  const fam=$('#t4-family');
+  if(fam){
+    const res=$('[data-fam-res]',fam);
+    fam.addEventListener('click',e=>{
+      const b=e.target.closest('[data-who]'); if(!b) return;
+      const row=b.closest('[data-fam-row]');
+      $$('[data-who]',row).forEach(x=>x.setAttribute('aria-pressed', x===b?'true':'false'));
+      markActivityPlayed('act-t4-family');
+      const picks=$$('[data-fam-row]',fam).map(r=>{ const p=$('[aria-pressed="true"]',r); return p?+p.dataset.who:-1; }).filter(v=>v>=0);
+      const cnt=[0,1,2].map(k=>picks.filter(v=>v===k).length);
+      res.hidden=false;
+      res.innerHTML=`<b>Bạn vừa chọn ${picks.length}/4 việc:</b> Mẹ ${cnt[0]} · Bố ${cnt[1]} · Cùng làm ${cnt[2]}.<span>Trong nhiều quảng cáo Việt Nam, việc bếp núc thường ngày dồn về mẹ, còn bố hay gắn với việc nghi lễ hoặc đứng ngoài cổ vũ.</span>`;
+    });
+  }
   // pins
   $$('.hot').forEach(h=>h.addEventListener('click',e=>{
     const p=e.target.closest('.pin'); if(!p) return;
