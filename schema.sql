@@ -36,3 +36,24 @@ CREATE TABLE IF NOT EXISTS poll_votes (
 
 CREATE INDEX IF NOT EXISTS idx_poll_votes_item
   ON poll_votes (item);
+
+CREATE TABLE IF NOT EXISTS reflections (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  visitor TEXT NOT NULL,
+  prompt TEXT NOT NULL,
+  text TEXT NOT NULL,
+  allow_quote INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_reflections_visitor
+  ON reflections (visitor, id DESC);
+
+CREATE TABLE IF NOT EXISTS feedback (
+  visitor TEXT PRIMARY KEY,
+  rating INTEGER NOT NULL,
+  clarity TEXT NOT NULL,
+  favorite TEXT NOT NULL,
+  suggestion TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);

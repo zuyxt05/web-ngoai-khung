@@ -224,6 +224,76 @@ async function handleVote(db, body, visitor) {
   return json({ ok: true });
 }
 
+async function handleReflection(db, body, visitor) {
+  const prompt = String(body.prompt || '').trim().slice(0, 40);
+  const text = String(body.text || '').trim().slice(0, 500);
+  if (!visitor || !prompt || text.length < 2) {
+    return json({ ok: false, error: 'bad_request' }, 400);
+  }
+
+  const limits = await db
+    .prepare(
+      `SELECT COUNT(*) AS total, MAX(created_at) AS last_at
+       FROM reflections
+       WHERE visitor = ?`
+    )
+    .bind(visitor)
+    .first();
+
+  if (Number(limits?.total || 0) >= 5) {
+    return json({ ok: false, error: 'limit' }, 429);
+  }
+  if (limits?.last_at) {
+    const elapsed = Date.now() - Date.parse(limits.last_at);
+    if (Number.isFinite(elapsed) && elapsed < 30_000) {
+      return json({ ok: false, error: 'rate_limited' }, 429);
+    }
+  }
+
+  await db
+    .prepare(
+      `INSERT INTO reflections (visitor, prompt, text, allow_quote, created_at)
+       VALUES (?, ?, ?, ?, ?)`
+    )
+    .bind(visitor, prompt, text, body.quote ? 1 : 0, new Date().toISOString())
+    .run();
+
+  return json({ ok: true });
+}
+
+async function handleFeedback(db, body, visitor) {
+  const rating = Number(body.rating);
+  if (!visitor || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return json({ ok: false, error: 'bad_request' }, 400);
+  }
+
+  const clarity = String(body.clarity || '').trim().slice(0, 40);
+  const favorite = String(body.favorite || '').trim().slice(0, 80);
+  const suggestion = String(body.suggestion || '').trim().slice(0, 500);
+  const now = new Date().toISOString();
+
+  const existing = await db
+    .prepare('SELECT 1 AS ok FROM feedback WHERE visitor = ? LIMIT 1')
+    .bind(visitor)
+    .first();
+
+  await db
+    .prepare(
+      `INSERT INTO feedback (visitor, rating, clarity, favorite, suggestion, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(visitor) DO UPDATE SET
+         rating = excluded.rating,
+         clarity = excluded.clarity,
+         favorite = excluded.favorite,
+         suggestion = excluded.suggestion,
+         updated_at = excluded.updated_at`
+    )
+    .bind(visitor, rating, clarity, favorite, suggestion, now)
+    .run();
+
+  return json({ ok: true, updated: Boolean(existing) });
+}
+
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const action = url.searchParams.get('action');
@@ -263,9 +333,6 @@ export async function onRequestPost({ request, env }) {
   if (kind === 'hit' || kind === 'events') {
     return json({ ok: true });
   }
-  if (kind === 'reflection' || kind === 'feedback') {
-    return json({ ok: false, error: 'preview' });
-  }
   if (!env?.DB) {
     return json({ ok: false, error: 'db_not_bound' }, 500);
   }
@@ -281,6 +348,12 @@ export async function onRequestPost({ request, env }) {
     }
     if (kind === 'response') {
       return await handleVote(env.DB, body, visitor);
+    }
+    if (kind === 'reflection') {
+      return await handleReflection(env.DB, body, visitor);
+    }
+    if (kind === 'feedback') {
+      return await handleFeedback(env.DB, body, visitor);
     }
     return json({ ok: false, error: 'bad_kind' }, 400);
   } catch (err) {
