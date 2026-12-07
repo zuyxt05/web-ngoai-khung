@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Quản trị · Ngoài Khung</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/palette.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <header class="adm-top">
+    <div class="wrap adm-top-in">
+      <a class="logo" href="index.html"><span class="lg-out">Ngoài</span><span class="lg-in">KHUNG</span></a>
+      <span class="adm-badge">Trang quản trị dữ liệu</span>
+      <div class="adm-actions" id="adm-actions" hidden>
+        <span class="adm-user" id="adm-user"></span>
+        <button class="adm-btn ghost" type="button" id="adm-refresh">Làm mới</button>
+        <button class="adm-btn ghost" type="button" id="adm-logout">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap adm-main" id="adm-app">
+    <section class="adm-login" id="adm-login">
+      <div class="adm-card adm-login-card">
+        <span class="label gold">Đăng nhập quản trị</span>
+        <h1>Dữ liệu Ngoài Khung</h1>
+        <p class="adm-sub">Xem thống kê lượt đọc, bình luận, bình chọn, chia sẻ và góp ý từ Cloudflare D1.</p>
+        <form id="login-form" class="adm-form" novalidate>
+          <div>
+            <label for="u-name">Tài khoản</label>
+            <input type="text" id="u-name" autocomplete="username" required placeholder="Nhập tài khoản">
+          </div>
+          <div>
+            <label for="u-pass">Mật khẩu</label>
+            <input type="password" id="u-pass" autocomplete="current-password" required placeholder="Nhập mật khẩu">
+          </div>
+          <button class="adm-btn primary" type="submit" id="login-btn">Đăng nhập</button>
+          <p class="adm-err" id="login-err" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="adm-dash" id="adm-dash" hidden></section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/data/topics.js"></script>
+  <script src="js/data/activities.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

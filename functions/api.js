@@ -14,6 +14,65 @@ const VALID_POSTS = new Set([
 const COMMENT_LIMIT_PER_POST = 5;
 const COMMENT_COOLDOWN_MS = 30_000;
 const MAX_COMMENTS_SHOWN = 100;
+const ADMIN_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+
+function toBase64Url(bytes) {
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromBase64Url(str) {
+  const pad = str.length % 4 ? '='.repeat(4 - (str.length % 4)) : '';
+  const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/') + pad);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function getAdminKey(env) {
+  const secret = String(env?.ADMIN_SECRET || 'nk-admin-signing-key-2026-vnu-ulis');
+  return crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify']
+  );
+}
+
+async function signAdminToken(username, env) {
+  const payload = JSON.stringify({ u: username, exp: Date.now() + ADMIN_TOKEN_TTL_MS });
+  const payloadB64 = toBase64Url(new TextEncoder().encode(payload));
+  const key = await getAdminKey(env);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payloadB64));
+  return `${payloadB64}.${toBase64Url(new Uint8Array(sig))}`;
+}
+
+async function verifyAdminToken(request, env) {
+  const auth = String(request.headers.get('Authorization') || '');
+  if (!auth.startsWith('Bearer ')) return null;
+  const token = auth.slice(7).trim();
+  const dot = token.indexOf('.');
+  if (dot <= 0) return null;
+  const payloadB64 = token.slice(0, dot);
+  const sigB64 = token.slice(dot + 1);
+  try {
+    const key = await getAdminKey(env);
+    const valid = await crypto.subtle.verify(
+      'HMAC',
+      key,
+      fromBase64Url(sigB64),
+      new TextEncoder().encode(payloadB64)
+    );
+    if (!valid) return null;
+    const payload = JSON.parse(new TextDecoder().decode(fromBase64Url(payloadB64)));
+    if (!payload?.u || !payload?.exp || Date.now() > payload.exp) return null;
+    return payload.u;
+  } catch {
+    return null;
+  }
+}
 
 function json(data, status = 200) {
   return Response.json(data, {
@@ -294,6 +353,77 @@ async function handleFeedback(db, body, visitor) {
   return json({ ok: true, updated: Boolean(existing) });
 }
 
+async function handleAdminLogin(body, env) {
+  const user = String(body.username || '').trim();
+  const pass = String(body.password || '');
+  const expectedUser = String(env?.ADMIN_USER || 'hoangquynhadmin');
+  const expectedPass = String(env?.ADMIN_PASS || 'hoangquynh110705');
+
+  if (user !== expectedUser || pass !== expectedPass) {
+    return json({ ok: false, error: 'invalid_credentials' }, 401);
+  }
+  const token = await signAdminToken(user, env);
+  return json({ ok: true, token, user });
+}
+
+async function handleAdminData(db) {
+  const [statsRes, likesCountRes, likesListRes, commentsRes, votesRes, reflRes, fbRes] =
+    await db.batch([
+      db.prepare('SELECT post_id, views FROM post_stats ORDER BY post_id'),
+      db.prepare('SELECT post_id, COUNT(*) AS cnt FROM post_likes GROUP BY post_id'),
+      db.prepare(
+        'SELECT post_id, visitor, created_at FROM post_likes ORDER BY created_at DESC LIMIT 300'
+      ),
+      db.prepare(
+        'SELECT id, post_id, visitor, name, text, hidden, created_at FROM comments ORDER BY id DESC LIMIT 300'
+      ),
+      db.prepare(
+        'SELECT item, visitor, choice, created_at FROM poll_votes ORDER BY created_at DESC LIMIT 600'
+      ),
+      db.prepare(
+        'SELECT id, visitor, prompt, text, allow_quote, created_at FROM reflections ORDER BY id DESC LIMIT 300'
+      ),
+      db.prepare(
+        'SELECT visitor, rating, clarity, favorite, suggestion, updated_at FROM feedback ORDER BY updated_at DESC LIMIT 300'
+      ),
+    ]);
+
+  const likeMap = {};
+  for (const r of likesCountRes.results || []) {
+    likeMap[r.post_id] = Number(r.cnt || 0);
+  }
+  const viewMap = {};
+  for (const r of statsRes.results || []) {
+    viewMap[r.post_id] = Number(r.views || 0);
+  }
+  const postSummary = Array.from(VALID_POSTS).map((id) => ({
+    post_id: id,
+    views: viewMap[id] || 0,
+    likes: likeMap[id] || 0,
+  }));
+
+  return json({
+    ok: true,
+    generatedAt: new Date().toISOString(),
+    postSummary,
+    postLikes: likesListRes.results || [],
+    comments: commentsRes.results || [],
+    pollVotes: votesRes.results || [],
+    reflections: reflRes.results || [],
+    feedback: fbRes.results || [],
+  });
+}
+
+async function handleAdminCommentToggle(db, body) {
+  const id = Number(body.id);
+  const hidden = body.hidden ? 1 : 0;
+  if (!Number.isInteger(id) || id <= 0) {
+    return json({ ok: false, error: 'bad_request' }, 400);
+  }
+  await db.prepare('UPDATE comments SET hidden = ? WHERE id = ?').bind(hidden, id).run();
+  return json({ ok: true, id, hidden });
+}
+
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const action = url.searchParams.get('action');
@@ -303,6 +433,11 @@ export async function onRequestGet({ request, env }) {
   }
 
   try {
+    if (action === 'admin_data') {
+      const adminUser = await verifyAdminToken(request, env);
+      if (!adminUser) return json({ ok: false, error: 'unauthorized' }, 401);
+      return await handleAdminData(env.DB);
+    }
     if (action === 'stats') {
       return await handleGetStats(env.DB);
     }
@@ -329,12 +464,27 @@ export async function onRequestPost({ request, env }) {
 
   const kind = body?.kind;
 
+  if (kind === 'admin_login') {
+    return await handleAdminLogin(body, env);
+  }
+
   // Các sự kiện đo lường thụ động chưa lưu DB ở phase này
   if (kind === 'hit' || kind === 'events') {
     return json({ ok: true });
   }
   if (!env?.DB) {
     return json({ ok: false, error: 'db_not_bound' }, 500);
+  }
+
+  if (kind === 'admin_comment_toggle') {
+    const adminUser = await verifyAdminToken(request, env);
+    if (!adminUser) return json({ ok: false, error: 'unauthorized' }, 401);
+    try {
+      return await handleAdminCommentToggle(env.DB, body);
+    } catch (err) {
+      console.error('POST admin_comment_toggle error:', err);
+      return json({ ok: false, error: 'server_error' }, 500);
+    }
   }
 
   const visitor = cleanVisitor(body?.visitor);
