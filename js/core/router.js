@@ -122,6 +122,7 @@ function afterRoute(){
   const r=T.route(); T.hit(r); T.journey(r==='trang-chu'?1 : TOPICS.some(t=>t.id===r)?2 : r==='thu-suc'?3 : (r==='goc-cua-ban'||r==='ket-thuc')?4 : r==='ve-du-an'?5 : 1);
   bindExtra(); bindV3(); watchSections();
   if(TOPICS.some(t=>t.id===r)) bindPost(r);
+  if(r==='ket-thuc') markActivityPlayed('act-ket-thuc');
   if($$('[data-entry-stats]').length) bindHomeStats();
   if($$('[data-act-count]').length) loadActivityCounts();
 }

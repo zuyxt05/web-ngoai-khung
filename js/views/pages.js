@@ -206,7 +206,7 @@ function finish(){
 </div></section>
 
 <section class="section band" style="padding-top:clamp(40px,6vw,72px)" data-sec="nhin-lai"><div class="wrap">
-  <div class="sec-head"><span class="label gold rule">Nhìn lại</span><h2>Năm điều nhóm đã thấy</h2></div>
+  <div class="sec-head"><div class="act-top"><span class="label gold rule">Nhìn lại</span><span class="act-players" data-act-count="act-ket-thuc" ${LIVE?'':'hidden'}><b data-act-n>–</b> người đã tới đây</span></div><h2>Năm điều nhóm đã thấy</h2></div>
   <ol class="recap">${TOPICS.map(t=>`<li class="${statusOf(t)}"><a href="#${t.id}"><span class="rn">${t.n}</span><span><b>${esc(t.short)}</b>${esc(t.recap)}</span><span class="st st-${statusOf(t)}">${STATUS_TXT[statusOf(t)]}</span></a></li>`).join('')}</ol>
   <blockquote class="fin-quote">“${esc(TOPICS[4].closing_quote)}”<cite>Bài 5, Bình mới, rượu cũ</cite></blockquote>
 </div></section>
@@ -214,17 +214,6 @@ function finish(){
 <section class="section" data-sec="binh-chon-cuoi"><div class="wrap two">
   ${pollBlock('poll-sau')}
   ${pollBlock('poll-nhin-khac')}
-</div></section>
-
-<section class="section band-soft" data-sec="mang-theo"><div class="wrap two" style="align-items:start">
-  <div><span class="label gold rule">Mang theo</span><h2 class="h2b">Năm câu hỏi cho lần xem quảng cáo tới</h2>
-  <p style="color:var(--ink-2);max-width:46ch;margin-top:12px">Lần tới, khi một quảng cáo gia đình hiện lên, thử hỏi một trong năm câu này. Đánh dấu câu bạn muốn nhớ.</p></div>
-  <ul class="carry" id="carry">${[
-    ['Ai đang làm việc nhà trong khung hình?',1],
-    ['Ai là người lo, nhớ và chọn cho cả nhà?',2],
-    ['Lời khen nào đang đi kèm một gánh nặng?',3],
-    ['Người đàn ông đang làm gì, hay chỉ đứng nhìn?',4],
-    ['Thói quen này được ai truyền lại, cho ai?',5]].map((c,k)=>`<li><button type="button" data-carry="${k}" aria-pressed="false"><span class="box" aria-hidden="true"></span><span>${c[0]}</span><small>Bài ${c[1]}</small></button></li>`).join('')}</ul>
 </div></section>
 
 <section class="section" data-sec="cau-hoi-mo"><div class="wrap">
