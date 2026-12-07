@@ -31,6 +31,30 @@ async function vote(item, choice){
 }
 function savedVote(item){ try{ return JSON.parse(lsx.get('nk-vote-'+item)); }catch(e){ return null; } }
 
+const _actSeen = new Set();
+async function loadActivityCounts(keys){
+  if(!LIVE) return;
+  const boxes = $$('[data-act-count]').filter(el=>!keys || keys.includes(el.dataset.actCount));
+  if(!boxes.length) return;
+  const items = Array.from(new Set(boxes.map(el=>el.dataset.actCount)));
+  const all = await T.results(items);
+  if(!all) return;
+  boxes.forEach(box=>{
+    const total = all[box.dataset.actCount]?.total ?? 0;
+    const nEl = $('[data-act-n]', box);
+    if(nEl) nEl.textContent = String(total);
+  });
+}
+async function markActivityPlayed(actKey){
+  if(!actKey || _actSeen.has(actKey)) return;
+  _actSeen.add(actKey);
+  if(!lsx.get('nk-act-'+actKey)){
+    lsx.set('nk-act-'+actKey, '1');
+    if(LIVE) await T.post('response', { item: actKey, choice: 1 });
+  }
+  loadActivityCounts([actKey]);
+}
+
 /* ================= BÀI: LƯỢT XEM, THÍCH, BÌNH LUẬN ================= */
 const ICON = {
   eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -183,7 +207,7 @@ function blockHTML(b){
   return '';
 }
 function activityHTML(t){
-  return `<section class="act-in" data-sec="hoat-dong" id="hoat-dong"><div class="act-in-head"><span class="label act-l">Hoạt động · Dừng lại một chút</span><h3>${NOTICE_TITLE[t.notice]}</h3><p>Một hoạt động nhỏ trước khi đọc tiếp. Không có điểm, không có đáp án sai.</p></div>${noticeBlock(t)}</section>`;
+  return `<section class="act-in" data-sec="hoat-dong" id="hoat-dong"><div class="act-in-head"><div class="act-top"><span class="label act-l">Hoạt động · Dừng lại một chút</span><span class="act-players" data-act-count="act-${t.notice}" ${LIVE?'':'hidden'}>👥 <b data-act-n>–</b> người đã chơi</span></div><h3>${NOTICE_TITLE[t.notice]}</h3><p>Một hoạt động nhỏ trước khi đọc tiếp. Không có điểm, không có đáp án sai.</p></div>${noticeBlock(t)}</section>`;
 }
 function discussHTML(t){
   const d=t.discuss, hasSt=d.starters&&d.starters.length;

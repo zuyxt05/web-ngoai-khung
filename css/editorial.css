@@ -237,15 +237,16 @@ details.more>summary:hover{color:var(--verm-d)}
 .fig figcaption{font-size:.76rem;color:var(--ink-3);border-top:1px solid var(--line);padding-top:6px}
 /* nhịp các phần: 3 kiểu xen kẽ */
 .art-sec.v1 .key{border-left:6px solid var(--mari);padding-left:18px}
-.art-sec.v1 .figs-4,.art-sec.v1 .figs-2{grid-template-columns:repeat(3,minmax(0,1fr))}
-.art-sec.v1 .figs{align-items:start}.art-sec.v1 .figs .fig:first-child{grid-column:span 2;grid-row:span 2}
-.art-sec.v1 .figs .fig:first-child .fig-btn{aspect-ratio:auto;height:100%}
-.art-sec.v1 .figs-2 .fig:first-child{grid-row:auto}
+.art-sec.v1 .figs-4{grid-template-columns:repeat(3,minmax(0,1fr))}
+.art-sec.v1 .figs-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.art-sec.v1 .figs{align-items:start}
+.art-sec.v1 .figs-3 .fig:first-child,.art-sec.v1 .figs-4 .fig:first-child{grid-column:span 2;grid-row:span 2}
+.art-sec.v1 .figs-3 .fig:first-child .fig-btn,.art-sec.v1 .figs-4 .fig:first-child .fig-btn{aspect-ratio:auto;height:100%}
 .art-sec.v2 .art-h{border-top:0;background:var(--plum);color:var(--parch);padding:18px 20px 22px;margin-left:calc(-1 * min(40px,4vw))}
 .art-sec.v2 .art-h span{color:var(--mari)}
 .art-sec.v2 .key{font-size:clamp(1.3rem,2.4vw,1.7rem)!important}
 @media (min-width:1100px){.art .figs{margin-right:calc(-1 * min(160px,10vw))}}
-@media (max-width:560px){.art-sec.v1 .figs{grid-template-columns:repeat(2,minmax(0,1fr))}.art-sec.v1 .figs .fig:first-child{grid-column:1/-1;grid-row:auto}.art-sec.v1 .figs .fig:first-child .fig-btn{aspect-ratio:16/9}.art-sec.v2 .art-h{margin-left:0}}
+@media (max-width:560px){.art-sec.v1 .figs{grid-template-columns:repeat(2,minmax(0,1fr))}.art-sec.v1 .figs-3 .fig:first-child,.art-sec.v1 .figs-4 .fig:first-child{grid-column:1/-1;grid-row:auto}.art-sec.v1 .figs-3 .fig:first-child .fig-btn,.art-sec.v1 .figs-4 .fig:first-child .fig-btn{aspect-ratio:16/9}.art-sec.v2 .art-h{margin-left:0}}
 /* hoạt động trong bài: nền giấy đậm, gờ nghệ */
 .act-in{background:var(--parch-2);border:0;border-top:8px solid var(--mari);padding:clamp(22px,3.5vw,40px)}
 .act-l{color:var(--verm-d)}

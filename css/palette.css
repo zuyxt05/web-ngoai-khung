@@ -253,3 +253,8 @@ footer .fine{color:var(--ink-3);border-top-color:var(--line-2)}
 .entry-stats>span{display:inline-flex;align-items:center;gap:5px}
 .entry-stats svg{width:15px;height:15px;flex:none;opacity:.85}
 .entry-stats b{font-weight:800;color:var(--ink)}
+
+/* đếm số người chơi cho từng hoạt động */
+.act-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.act-players{display:inline-flex;align-items:center;gap:5px;font-size:.82rem;font-weight:700;color:var(--ink-2);background:rgba(255,255,255,.76);border:1px solid var(--line);padding:4px 10px;border-radius:40px}
+.act-players b{color:var(--verm-d);font-weight:800}

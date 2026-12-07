@@ -123,6 +123,7 @@ function afterRoute(){
   bindExtra(); bindV3(); watchSections();
   if(TOPICS.some(t=>t.id===r)) bindPost(r);
   if($$('[data-entry-stats]').length) bindHomeStats();
+  if($$('[data-act-count]').length) loadActivityCounts();
 }
 document.addEventListener('click',e=>{ const a=e.target.closest('a[href^="https://"]'); if(a) T.track('outbound_click', (a.textContent||'').trim().slice(0,40), a.href.slice(0,100)); });
 
@@ -223,6 +224,7 @@ function bind(){ try{ bindGames(); }catch(err){ console.error(err); }
     const i=+p.dataset.pin, g=p.dataset.group;
     p.setAttribute('aria-pressed','true');
     if(g==='t4'){
+      markActivityPlayed('act-hotspot');
       const li=$(`#t4-notes li[data-note="${i}"]`); li.classList.add('on'); $('.nd',li).hidden=false; $('.nh',li).hidden=true;
       const n=$$('#t4-hot .pin[aria-pressed="true"]').length; $('#t4-count').textContent=n+'/5 chi tiết'; if(n===5 && !$('#t4-hot').dataset.done){ $('#t4-hot').dataset.done='1'; T.track('interact','nhin-ky-mot-canh','xong'); }
     } else {
@@ -235,6 +237,7 @@ function bind(){ try{ bindGames(); }catch(err){ console.error(err); }
   const ap=$$('.apron');
   if(ap.length){
     ap.forEach(b=>b.addEventListener('click',()=>{
+      markActivityPlayed('act-aprons');
       b.setAttribute('aria-pressed','true'); $('.a',b).hidden=false;
       const n=$$('.apron[aria-pressed="true"]').length; $('#ap-w').textContent=n;
       if(n===ap.length && $('#ap-res').hidden){ $('#ap-res').hidden=false; T.track('interact','dem-tap-de','xong'); }
@@ -242,18 +245,18 @@ function bind(){ try{ bindGames(); }catch(err){ console.error(err); }
   }
   // lines
   const ln=$$('.line');
-  if(ln.length){ ln.forEach(b=>b.addEventListener('click',()=>{ b.classList.add('on'); b.setAttribute('aria-pressed','true'); if($$('.line.on').length===ln.length && $('#line-res').hidden){ $('#line-res').hidden=false; T.track('interact','ai-hanh-dong','xong'); } })); }
+  if(ln.length){ ln.forEach(b=>b.addEventListener('click',()=>{ markActivityPlayed('act-subject'); b.classList.add('on'); b.setAttribute('aria-pressed','true'); if($$('.line.on').length===ln.length && $('#line-res').hidden){ $('#line-res').hidden=false; T.track('interact','ai-hanh-dong','xong'); } })); }
   // flips
-  $$('.flip').forEach(b=>b.addEventListener('click',()=>{ const open=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed', open?'true':'false'); if(open) T.track('interact','lat-the', b.dataset.flip); }));
+  $$('.flip').forEach(b=>b.addEventListener('click',()=>{ const open=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed', open?'true':'false'); if(open){ markActivityPlayed('act-words'); T.track('interact','lat-the', b.dataset.flip); } }));
   // slider
-  const r=$('#sl-range'); if(r){ const s=$('#sl'); const set=()=>s.style.setProperty('--x', r.value+'%'); r.addEventListener('input',set); set(); let slid=false; r.addEventListener('change',()=>{ if(!slid){ slid=true; T.track('interact','ngay-ay-bay-gio','keo'); } });
+  const r=$('#sl-range'); if(r){ const s=$('#sl'); const set=()=>s.style.setProperty('--x', r.value+'%'); r.addEventListener('input',set); set(); let slid=false; r.addEventListener('change',()=>{ markActivityPlayed('act-slider'); if(!slid){ slid=true; T.track('interact','ngay-ay-bay-gio','keo'); } });
     let drag=false; const mv=e=>{ const rc=s.getBoundingClientRect(); const x=Math.max(0,Math.min(1,((e.touches?e.touches[0].clientX:e.clientX)-rc.left)/rc.width)); r.value=Math.round(x*100); set(); };
     s.addEventListener('pointerdown',e=>{drag=true;mv(e);}); window.addEventListener('pointerup',()=>drag=false); s.addEventListener('pointermove',e=>{ if(drag) mv(e); }); }
   // find the apron
   const f=$('#find'); if(f){
     const TG={x:.62,y:.50}; let tries=0, done=false;
-    const reveal=(msg)=>{ done=true; T.track('interact','tim-tap-de', tries); f.querySelectorAll('.miss').forEach(m=>m.remove()); const ring=document.createElement('span'); ring.className='ring'; ring.style.left=(TG.x*100)+'%'; ring.style.top=(TG.y*100)+'%'; f.appendChild(ring); $('#find-status').textContent=msg; $('#find-hint').hidden=true; };
-    f.addEventListener('click',e=>{ if(done) return; const rc=f.getBoundingClientRect(); const x=(e.clientX-rc.left)/rc.width, y=(e.clientY-rc.top)/rc.height;
+    const reveal=(msg)=>{ done=true; markActivityPlayed('act-slider'); T.track('interact','tim-tap-de', tries); f.querySelectorAll('.miss').forEach(m=>m.remove()); const ring=document.createElement('span'); ring.className='ring'; ring.style.left=(TG.x*100)+'%'; ring.style.top=(TG.y*100)+'%'; f.appendChild(ring); $('#find-status').textContent=msg; $('#find-hint').hidden=true; };
+    f.addEventListener('click',e=>{ if(done) return; markActivityPlayed('act-slider'); const rc=f.getBoundingClientRect(); const x=(e.clientX-rc.left)/rc.width, y=(e.clientY-rc.top)/rc.height;
       if(Math.abs(x-TG.x)<.055 && Math.abs(y-TG.y)<.2){ reveal('Đúng rồi. Cả nhà cùng dọn, nhưng chỉ cô gái trẻ đeo tạp dề. Chiếc tạp dề lặng lẽ cho biết ai vẫn là người “chính”.'); }
       else { tries++; const m=document.createElement('span'); m.className='miss'; m.style.left=(x*100)+'%'; m.style.top=(y*100)+'%'; f.appendChild(m); $('#find-status').textContent= tries<3?'Chưa phải. Nhìn kỹ phần áo của từng người.':'Gợi ý: người đứng giữa, phía sau bé gái mặc váy hồng.'; }
     });
