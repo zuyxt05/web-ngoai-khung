@@ -257,12 +257,7 @@ function about(){
   </div>
 </div></section>
 
-<section class="section"><div class="wrap">
-  <div class="sec-head"><span class="label gold rule">Nhóm thực hiện</span><h2>Bốn người, một câu hỏi chung</h2><p>Giảng viên hướng dẫn: Nguyễn Thị Thùy Linh.</p></div>
-  <div class="team">${[['Hiền','Bài 4 và 5'],['Ngân','Bài 2 và 3'],['My','Bài 1'],['Quỳnh','[Vai trò: nhóm điền]']].map(m=>`<div class="member"><strong>${m[0]}</strong><span>${m[1]}</span></div>`).join('')}</div>
-</div></section>
-
-<section class="section band" id="corpus"><div class="wrap">
+<section class="section" id="corpus"><div class="wrap">
   <div class="sec-head"><span class="label gold rule">Dữ liệu</span><h2>18 quảng cáo nhóm đã xem</h2></div>
   <div class="corpus-wrap"><table class="corpus"><thead><tr><th>#</th><th>Thương hiệu</th><th>Quảng cáo</th><th>Năm</th><th>Video</th></tr></thead><tbody>
   ${CORPUS.map((c,i)=>`<tr><td>${String(i+1).padStart(2,'0')}</td><td>${esc(c[0])}</td><td>${esc(c[1])}</td><td>${c[2]}</td><td>${c[3]?`<a href="${c[3]}" target="_blank" rel="noopener">YouTube ↗</a>`:'<span style="color:var(--ink-3)">Bổ sung</span>'}</td></tr>`).join('')}
@@ -385,7 +380,6 @@ function privacySection(){
     <div><dt>Khi bạn thích hoặc bình luận</dt><dd>Lượt thích kèm mã ngẫu nhiên của trình duyệt (mỗi người một lượt mỗi bài). Bình luận hiện công khai với tên bạn tự đặt hoặc “Ẩn danh”; nhóm có thể ẩn bình luận không phù hợp.</dd></div>
     <div><dt>Chỉ gửi khi bạn đồng ý</dt><dd>Lượt xem trang, phần bạn đã cuộn tới, nút bạn đã bấm, và Google Analytics (dùng cookie).</dd></div>
     <div><dt>Không bao giờ thu</dt><dd>Tên, email, số điện thoại, tài khoản Facebook. Chia sẻ không hiện công khai trên trang.</dd></div>
-    <div><dt>Lưu ở đâu, bao lâu</dt><dd>Trong một Google Sheet chỉ nhóm truy cập, đến khi kết thúc môn học. Câu chia sẻ chỉ được trích ẩn danh nếu bạn đã đánh dấu đồng ý.</dd></div>
   </dl>
 </div></section>`;
 }
