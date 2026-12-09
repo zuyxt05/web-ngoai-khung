@@ -248,7 +248,7 @@
           ? d.comments
               .map(
                 (c) => `<tr>
-              <td>#${c.id}</td>
+              <td>#${c.id}${c.parent_id ? ` <span class="pill-tag">Trả lời #${c.parent_id}</span>` : ''}</td>
               <td>${esc(TOPIC_MAP[c.post_id] || c.post_id)}</td>
               <td><b>${esc(c.name)}</b></td>
               <td class="wrap-txt">${esc(c.text)}</td>

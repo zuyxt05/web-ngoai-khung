@@ -112,7 +112,7 @@ async function handleGetPost(db, url) {
       .bind(postId),
     db
       .prepare(
-        `SELECT name, text, created_at AS at
+        `SELECT id, parent_id, name, text, created_at AS at
          FROM comments
          WHERE post_id = ? AND hidden = 0
          ORDER BY id DESC
@@ -170,6 +170,22 @@ async function handleComment(db, body, visitor) {
 
   const name = String(body.name || '').trim().slice(0, 30) || 'Ẩn danh';
 
+  let parentId = null;
+  if (body.parent_id !== undefined && body.parent_id !== null && body.parent_id !== '') {
+    const pid = Number(body.parent_id);
+    if (!Number.isInteger(pid) || pid <= 0) {
+      return json({ ok: false, error: 'bad_parent' }, 400);
+    }
+    const target = await db
+      .prepare('SELECT id, parent_id FROM comments WHERE id = ? AND post_id = ? AND hidden = 0 LIMIT 1')
+      .bind(pid, postId)
+      .first();
+    if (!target) {
+      return json({ ok: false, error: 'bad_parent' }, 400);
+    }
+    parentId = target.parent_id ? Number(target.parent_id) : Number(target.id);
+  }
+
   const limits = await db
     .prepare(
       `SELECT COUNT(*) AS total, MAX(created_at) AS last_at
@@ -191,15 +207,16 @@ async function handleComment(db, body, visitor) {
   }
 
   const at = new Date().toISOString();
-  await db
+  const inserted = await db
     .prepare(
-      `INSERT INTO comments (post_id, visitor, name, text, hidden, created_at)
-       VALUES (?, ?, ?, ?, 0, ?)`
+      `INSERT INTO comments (post_id, parent_id, visitor, name, text, hidden, created_at)
+       VALUES (?, ?, ?, ?, ?, 0, ?)
+       RETURNING id`
     )
-    .bind(postId, visitor, name, text, at)
-    .run();
+    .bind(postId, parentId, visitor, name, text, at)
+    .first();
 
-  return json({ ok: true, comment: { name, text, at } });
+  return json({ ok: true, comment: { id: Number(inserted?.id || 0), parent_id: parentId, name, text, at } });
 }
 
 async function handleGetStats(db) {
@@ -375,7 +392,7 @@ async function handleAdminData(db) {
         'SELECT post_id, visitor, created_at FROM post_likes ORDER BY created_at DESC LIMIT 300'
       ),
       db.prepare(
-        'SELECT id, post_id, visitor, name, text, hidden, created_at FROM comments ORDER BY id DESC LIMIT 300'
+        'SELECT id, post_id, parent_id, visitor, name, text, hidden, created_at FROM comments ORDER BY id DESC LIMIT 300'
       ),
       db.prepare(
         'SELECT item, visitor, choice, created_at FROM poll_votes ORDER BY created_at DESC LIMIT 600'

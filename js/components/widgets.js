@@ -85,22 +85,51 @@ function commentsSection(id){
     <div><p class="pb-note" data-cempty style="margin-bottom:10px">${LIVE?'Đang tải bình luận…':'<span class="preview-tag">Bản xem trước</span> Bình luận chỉ hiện ở bản web đã kết nối.'}</p><div class="cmt-list" data-clist></div></div>
   </div></section>`;
 }
-function cmtHTML(c, fresh){
+function cmtHTML(c, fresh, repliesHTML, rootId){
   let when=''; try{ when=new Date(c.at).toLocaleDateString('vi-VN'); }catch(e){}
-  return `<article class="cmt ${fresh?'new':''}"><div class="cmt-top"><b>${esc(c.name||'Ẩn danh')}</b><span>${esc(when)}</span></div><p>${esc(c.text)}</p></article>`;
+  const author=c.name||'Ẩn danh';
+  const targetId=rootId||c.id;
+  const replyBtn = (LIVE && targetId) ? `<div class="cmt-foot"><button type="button" class="cmt-reply-btn" data-reply-to="${targetId}" data-reply-author="${esc(author)}">Phản hồi</button></div>` : '';
+  return `<article class="cmt ${fresh?'new':''} ${rootId?'is-reply':''}" data-cmt-id="${c.id||''}"><div class="cmt-top"><b>${esc(author)}</b><span>${esc(when)}</span></div><p>${esc(c.text)}</p>${replyBtn}${repliesHTML?`<div class="cmt-replies">${repliesHTML}</div>`:''}</article>`;
+}
+function renderCommentsList(comments, freshId){
+  const roots = comments.filter(c=>!c.parent_id);
+  const byParent = {};
+  comments.filter(c=>c.parent_id).forEach(r=>{
+    if(!byParent[r.parent_id]) byParent[r.parent_id]=[];
+    byParent[r.parent_id].push(r);
+  });
+  return roots.map(root=>{
+    const replies = (byParent[root.id]||[]).slice().sort((a,b)=>(a.id||0)-(b.id||0));
+    const rHTML = replies.map(rp=>cmtHTML(rp, rp.id===freshId, '', root.id)).join('');
+    return cmtHTML(root, root.id===freshId, rHTML, '');
+  }).join('');
 }
 async function bindPost(id){
   const bar=$(`[data-postbar="${id}"]`); if(!bar) return;
   const set=(k,v)=>{ const el=$(`[data-pb="${k}"]`,bar); if(el) el.textContent=String(v); };
   const likeBtn=$('[data-like]',bar), list=$('[data-clist]'), empty=$('[data-cempty]'), form=$('[data-cform]');
-  let likes=0, comments=0, liked=false;
+  const replyBar=$('[data-reply-bar]',form), replyName=$('[data-reply-name]',form), replyCancel=$('[data-reply-cancel]',form);
+  let likes=0, comments=0, liked=false, allComments=[], replyTo=null;
+  const setReply=(target)=>{
+    replyTo=target;
+    if(replyBar){ replyBar.hidden=!target; if(target && replyName) replyName.textContent=target.name; }
+  };
+  if(replyCancel) replyCancel.addEventListener('click',()=>setReply(null));
   $('[data-to-comments]',bar).addEventListener('click',e=>{ e.preventDefault(); const s=document.getElementById('binh-luan'); if(s) s.scrollIntoView({behavior:'smooth',block:'start'}); });
   const tx=$('#c-text'); tx.addEventListener('input',()=>{ $('[data-ccount]').textContent=tx.value.length+'/400'; });
+  list.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-reply-to]'); if(!btn) return;
+    setReply({ id:+btn.dataset.replyTo, name:btn.dataset.replyAuthor||'Ẩn danh' });
+    tx.focus({preventScroll:true});
+    const rect=form.getBoundingClientRect();
+    if(rect.top<70 || rect.bottom>innerHeight) form.scrollIntoView({behavior:'smooth',block:'center'});
+  });
   if(LIVE){
     try{
       const r=await (await fetch(NK.ENDPOINT+(NK.ENDPOINT.indexOf('?')>=0?'&':'?')+'action=post&id='+encodeURIComponent(id)+'&visitor='+encodeURIComponent(T.vid))).json();
-      if(r.ok){ likes=r.likes; comments=r.commentCount; liked=r.liked; set('views',r.views); set('likes',likes); set('comments',comments); likeBtn.setAttribute('aria-pressed',liked?'true':'false');
-        list.innerHTML=r.comments.map(c=>cmtHTML(c)).join(''); empty.textContent = r.comments.length ? '' : 'Chưa có bình luận nào. Bạn là người đầu tiên nhé.'; empty.hidden=!!r.comments.length; }
+      if(r.ok){ likes=r.likes; comments=r.commentCount; liked=r.liked; allComments=r.comments||[]; set('views',r.views); set('likes',likes); set('comments',comments); likeBtn.setAttribute('aria-pressed',liked?'true':'false');
+        list.innerHTML=renderCommentsList(allComments); empty.textContent = allComments.length ? '' : 'Chưa có bình luận nào. Bạn là người đầu tiên nhé.'; empty.hidden=!!allComments.length; }
       else empty.textContent='Chưa tải được bình luận.';
     }catch(e){ empty.textContent='Chưa tải được bình luận. Thử tải lại trang.'; }
   }
@@ -116,9 +145,11 @@ async function bindPost(id){
     const text=tx.value.trim(); if(text.length<2){ st.textContent='Bạn hãy viết ít nhất vài chữ nhé.'; tx.focus(); return; }
     if(!LIVE){ st.textContent='Đây là bản xem trước nên bình luận chưa được đăng.'; return; }
     const btn=$('button[type=submit]',form); btn.disabled=true; st.textContent='Đang đăng…';
-    const r=await T.post('comment',{ post:id, name:$('#c-name').value.trim(), text });
+    const payload={ post:id, name:$('#c-name').value.trim(), text };
+    if(replyTo && replyTo.id) payload.parent_id=replyTo.id;
+    const r=await T.post('comment',payload);
     btn.disabled=false;
-    if(r.ok){ T.track('interact','binh-luan-'+id,''); list.insertAdjacentHTML('afterbegin', cmtHTML(r.comment,true)); empty.hidden=true; comments++; set('comments',comments); tx.value=''; $('[data-ccount]').textContent='0/400'; st.className='form-status ok'; st.textContent='Đã đăng bình luận của bạn.'; }
+    if(r.ok){ T.track('interact','binh-luan-'+id,''); allComments.unshift(r.comment); list.innerHTML=renderCommentsList(allComments, r.comment.id); empty.hidden=true; comments++; set('comments',comments); tx.value=''; $('[data-ccount]').textContent='0/400'; setReply(null); st.className='form-status ok'; st.textContent='Đã đăng bình luận của bạn.'; }
     else st.textContent = r.error==='limit' ? 'Bạn đã bình luận đủ số lần cho bài này. Cảm ơn bạn!' : r.error==='rate_limited' ? 'Bạn thao tác hơi nhanh, thử lại sau một phút nhé.' : 'Chưa đăng được. Kiểm tra mạng rồi thử lại nhé.';
   });
 }
@@ -220,6 +251,7 @@ function discussHTML(t){
     ${d.outro?`<p class="talk-intro">${esc(d.outro)}</p>`:''}
     ${hasSt?`<p class="dh">${esc(d.hint||'Chọn một cách bắt đầu, rồi viết tiếp ngay bên dưới:')}</p><div class="starters" role="group" aria-label="Chọn một cách bắt đầu">${d.starters.map(s=>`<button type="button" class="starter" data-starter="${esc(s)}" aria-pressed="false">${esc(s)}</button>`).join('')}</div>`:''}
     <form class="talk-form" data-cform novalidate>
+      <div class="reply-banner" data-reply-bar hidden><span>Đang phản hồi <b data-reply-name></b></span><button type="button" data-reply-cancel>Hủy</button></div>
       <label for="c-text" class="sr">Bình luận của bạn</label>
       <textarea id="c-text" maxlength="400" rows="3" placeholder="${hasSt?'Bấm một câu ở trên, hoặc tự viết suy nghĩ của bạn…':'Viết suy nghĩ của bạn…'}"></textarea>
       <div class="talk-row">

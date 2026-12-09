@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS post_likes (
 CREATE TABLE IF NOT EXISTS comments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   post_id TEXT NOT NULL,
+  parent_id INTEGER DEFAULT NULL,
   visitor TEXT NOT NULL,
   name TEXT NOT NULL,
   text TEXT NOT NULL,
@@ -25,6 +26,9 @@ CREATE TABLE IF NOT EXISTS comments (
 
 CREATE INDEX IF NOT EXISTS idx_comments_post_visible
   ON comments (post_id, hidden, id DESC);
+
+CREATE INDEX IF NOT EXISTS idx_comments_parent
+  ON comments (parent_id);
 
 CREATE TABLE IF NOT EXISTS poll_votes (
   item TEXT NOT NULL,

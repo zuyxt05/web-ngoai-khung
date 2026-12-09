@@ -274,3 +274,14 @@ footer .fine{color:var(--ink-3);border-top-color:var(--line-2)}
 .intro-act-res{margin-top:14px;padding:12px 14px;background:#fff;border-left:4px solid var(--coral);font-size:.88rem;color:var(--ink);display:grid;gap:4px}
 .intro-act-res span{color:var(--ink-2)}
 @media (max-width:900px){.intro3-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* phản hồi bình luận */
+.reply-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;background:var(--sky);border-left:3px solid var(--verm);border-radius:var(--r);font-size:.84rem;color:var(--ink)}
+.reply-banner b{color:var(--verm-d)}
+.reply-banner button{background:none;border:0;font:inherit;font-weight:800;color:var(--ink-2);cursor:pointer;padding:2px 6px}
+.reply-banner button:hover{color:var(--verm-d)}
+.cmt-foot{margin-top:8px;display:flex;align-items:center;gap:10px}
+.cmt-reply-btn{background:none;border:0;padding:0;font:inherit;font-size:.8rem;font-weight:800;color:var(--verm-d);cursor:pointer}
+.cmt-reply-btn:hover{text-decoration:underline}
+.cmt-replies{margin-top:12px;padding-left:14px;border-left:2px solid var(--sky-2);display:grid;gap:8px}
+.cmt.is-reply{background:var(--parch);padding:11px 14px}
